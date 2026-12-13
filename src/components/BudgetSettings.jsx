@@ -98,8 +98,8 @@ export default function BudgetSettings({
                 <input
                   id="budget-allowance"
                   type="number"
-                  min="1"
-                  step="100"
+                  min="0"
+                  step="any"
                   value={monthlyAllowance}
                   onChange={(e) => setMonthlyAllowance(e.target.value)}
                   className="w-full rounded-xl border border-[#DFDDD2] pl-8 pr-3.5 py-2.5 text-sm tabular-nums text-[#1E2B24] focus:border-[#254C3A] focus:outline-none focus:ring-2 focus:ring-[#254C3A]/15"

@@ -258,8 +258,8 @@ export default function AuthPage({
                       <input
                         id="auth-allowance"
                         type="number"
-                        min="1"
-                        step="100"
+                        min="0"
+                        step="any"
                         value={formState.monthlyAllowance}
                         onChange={(e) =>
                           setFormState((prev) => ({

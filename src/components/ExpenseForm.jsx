@@ -158,7 +158,7 @@ export default function ExpenseForm({
                 <input
                   id="exp-amount"
                   type="number"
-                  step="0.01"
+                  step="any"
                   min="0"
                   placeholder="0.00"
                   value={formState.amount}
