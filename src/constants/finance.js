@@ -91,6 +91,6 @@ export const STORAGE_KEYS = {
   EXPENSES: 'spendsense_expenses_v1',
   ESSENTIALS: 'spendsense_essentials_v1',
   SETTINGS: 'spendsense_settings_v1',
-  USERS: 'spendsense_users_v1',
-  SESSION: 'spendsense_session_v1',
+  USERS: 'spendsense_users_v2',
+  SESSION: 'spendsense_session_v2',
 };

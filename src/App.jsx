@@ -178,35 +178,6 @@ export default function App() {
     return { ok: true };
   };
 
-  const handleDemoLogin = () => {
-    const demoEmail = 'demo@spendsense.in';
-    let demoUser = users.find((u) => u.email === demoEmail);
-    if (!demoUser) {
-      demoUser = {
-        id: 'usr_demo',
-        name: 'Aarav Verma',
-        email: demoEmail,
-        password: 'demo',
-        academicInfo: 'B.Tech CSE · Semester 4',
-        monthlyAllowance: 15000,
-        includeSampleData: true,
-      };
-      setUsers((prev) => [...prev, demoUser]);
-    }
-
-    const demoSession = {
-      id: demoUser.id,
-      email: demoUser.email,
-      name: demoUser.name,
-      academicInfo: demoUser.academicInfo,
-      monthlyAllowance: demoUser.monthlyAllowance,
-    };
-    setSession(demoSession);
-    setWorkspace(loadUserWorkspace(demoSession));
-    setActiveScreen('dashboard');
-    showToast('Signed in to Demo Student Account');
-  };
-
   const handleLogout = () => {
     setSession(null);
     setPublicView('landing');
@@ -370,7 +341,6 @@ export default function App() {
           onBack={() => setPublicView('landing')}
           onLogin={handleLogin}
           onSignup={handleSignup}
-          onDemoLogin={handleDemoLogin}
         />
       );
     }

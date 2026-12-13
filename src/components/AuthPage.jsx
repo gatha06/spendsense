@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   AlertCircle,
-  Sparkles,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -14,7 +13,6 @@ export default function AuthPage({
   onBack,
   onLogin,
   onSignup,
-  onDemoLogin,
 }) {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup'
   const [showPassword, setShowPassword] = useState(false);
@@ -25,7 +23,7 @@ export default function AuthPage({
     password: '',
     academicInfo: '',
     monthlyAllowance: '15000',
-    includeSampleData: true,
+    includeSampleData: false,
   });
   const [error, setError] = useState('');
 
@@ -137,13 +135,13 @@ export default function AuthPage({
           <div>
             <h1 className="text-xl font-bold text-[#1E2B24]">
               {mode === 'login'
-                ? 'Welcome back to SpendSense'
-                : 'Set up your student budget'}
+                ? 'Log in to your account'
+                : 'Create your student account'}
             </h1>
             <p className="text-xs text-[#78977D] mt-1">
               {mode === 'login'
-                ? 'Sign in with your student email and password to view your ₹ budget.'
-                : 'Personalise your name, course, and monthly allowance in Indian Rupees (₹).'}
+                ? 'Enter your email and password to manage your monthly ₹ expenses.'
+                : 'Enter your details and monthly ₹ allowance to start tracking your own expenses.'}
             </p>
           </div>
 
@@ -154,12 +152,12 @@ export default function AuthPage({
                   htmlFor="auth-name"
                   className="block text-xs font-semibold text-[#3C4F43] mb-1.5"
                 >
-                  Full Name
+                  Your Name
                 </label>
                 <input
                   id="auth-name"
                   type="text"
-                  placeholder="e.g., Rohan Sharma"
+                  placeholder="Enter your full name"
                   value={formState.name}
                   onChange={(e) =>
                     setFormState((prev) => ({ ...prev, name: e.target.value }))
@@ -179,7 +177,7 @@ export default function AuthPage({
               <input
                 id="auth-email"
                 type="email"
-                placeholder="you@college.edu"
+                placeholder="you@example.com"
                 value={formState.email}
                 onChange={(e) =>
                   setFormState((prev) => ({ ...prev, email: e.target.value }))
@@ -234,7 +232,7 @@ export default function AuthPage({
                     <input
                       id="auth-course"
                       type="text"
-                      placeholder="B.Tech · Year 2"
+                      placeholder="e.g., B.Tech · Year 2"
                       value={formState.academicInfo}
                       onChange={(e) =>
                         setFormState((prev) => ({
@@ -287,7 +285,7 @@ export default function AuthPage({
                     }
                     className="w-4 h-4 rounded border-[#DFDDD2] text-[#254C3A] focus:ring-[#254C3A]"
                   />
-                  <span>Pre-fill with sample ₹ student expenses &amp; essentials</span>
+                  <span>Include sample ₹ expenses to explore (optional)</span>
                 </label>
               </>
             )}
@@ -303,23 +301,42 @@ export default function AuthPage({
               type="submit"
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#254C3A] hover:bg-[#1B382A] text-white text-sm font-semibold py-3 px-4 shadow-sm transition-all active:scale-[0.99]"
             >
-              <span>{mode === 'login' ? 'Log In to Dashboard' : 'Create Account & Start'}</span>
+              <span>
+                {mode === 'login' ? 'Log In to My Account' : 'Create My Account'}
+              </span>
               <ArrowRight className="w-4 h-4 text-[#E9D38A]" />
             </button>
           </form>
 
-          {/* Divider + Demo Account */}
-          <div className="pt-4 border-t border-[#F0EDE3] space-y-3">
-            <button
-              type="button"
-              onClick={onDemoLogin}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FCF6E2] hover:bg-[#E9D38A]/70 text-[#254C3A] border border-[#E9D38A] text-xs font-semibold py-2.5 px-4 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Quick Demo Login (₹15,000 Sample Account)
-            </button>
-            <p className="text-[11px] text-center text-[#78977D]">
-              Account credentials &amp; budgets are stored locally in your browser.
+          {/* Footer Switch Link */}
+          <div className="pt-4 border-t border-[#F0EDE3] text-center space-y-2">
+            <p className="text-xs text-[#5A6E62]">
+              {mode === 'login' ? (
+                <>
+                  Don&apos;t have an account yet?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signup')}
+                    className="font-semibold text-[#254C3A] hover:underline underline-offset-2"
+                  >
+                    Create one now
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode('login')}
+                    className="font-semibold text-[#254C3A] hover:underline underline-offset-2"
+                  >
+                    Log in instead
+                  </button>
+                </>
+              )}
+            </p>
+            <p className="text-[11px] text-[#78977D]">
+              Your account and expenses are saved privately in your browser.
             </p>
           </div>
         </div>
