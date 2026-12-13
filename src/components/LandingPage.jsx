@@ -120,7 +120,7 @@ export default function LandingPage({ onOpenAuth }) {
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1E2B24] leading-[1.12]">
-                Make your monthly allowance last all month—without the guesswork.
+                Make your monthly allowance last all month without the guesswork.
               </h1>
 
               <p className="text-base sm:text-lg text-[#5A6E62] leading-relaxed">
