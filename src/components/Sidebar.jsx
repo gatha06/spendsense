@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   Receipt,
+  PieChart,
   CheckSquare,
   Scale,
-  Settings as SettingsIcon,
+  Wallet,
+  User,
   Leaf,
   Plus,
   Menu,
@@ -12,12 +14,39 @@ import {
   LogOut,
 } from 'lucide-react';
 
-export const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard },
-  { id: 'expenses', label: 'Expenses', shortLabel: 'Expenses', icon: Receipt },
-  { id: 'essentials', label: 'Essentials', shortLabel: 'Essentials', icon: CheckSquare },
-  { id: 'affordability', label: 'Can I Afford It?', shortLabel: 'Afford?', icon: Scale },
-  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: SettingsIcon },
+export const NAV_SECTIONS = [
+  {
+    title: 'Tracking',
+    items: [
+      { id: 'dashboard', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard },
+      { id: 'expenses', label: 'Transactions', shortLabel: 'Expenses', icon: Receipt },
+      { id: 'analytics', label: 'Analytics', shortLabel: 'Analytics', icon: PieChart },
+    ],
+  },
+  {
+    title: 'Planning',
+    items: [
+      { id: 'essentials', label: 'Essentials', shortLabel: 'Essentials', icon: CheckSquare },
+      { id: 'affordability', label: 'Affordability', shortLabel: 'Afford?', icon: Scale },
+    ],
+  },
+  {
+    title: 'Account',
+    items: [
+      { id: 'budget', label: 'Budget & Reset', shortLabel: 'Budget', icon: Wallet },
+      { id: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User },
+    ],
+  },
+];
+
+const ALL_NAV_ITEMS = NAV_SECTIONS.flatMap((section) => section.items);
+
+const MOBILE_BOTTOM_ITEMS = [
+  ALL_NAV_ITEMS[0], // Overview
+  ALL_NAV_ITEMS[1], // Transactions
+  ALL_NAV_ITEMS[2], // Analytics
+  ALL_NAV_ITEMS[3], // Essentials
+  ALL_NAV_ITEMS[5], // Budget
 ];
 
 function getInitials(name = '') {
@@ -47,7 +76,48 @@ export default function Sidebar({
     setMobileMenuOpen(false);
   };
 
-  const activeItem = NAV_ITEMS.find((item) => item.id === activeScreen) || NAV_ITEMS[0];
+  const activeItem =
+    ALL_NAV_ITEMS.find((item) => item.id === activeScreen) || ALL_NAV_ITEMS[0];
+
+  const renderNavSections = () => (
+    <div className="space-y-6">
+      {NAV_SECTIONS.map((section) => (
+        <div key={section.title}>
+          <p className="px-3.5 mb-2 text-[10px] font-bold uppercase tracking-widest text-[#8DA592]">
+            {section.title}
+          </p>
+          <div className="space-y-1">
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeScreen === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelect(item.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                    isActive
+                      ? 'bg-[#EAF1EC] text-[#254C3A] shadow-[inset_0_0_0_1px_rgba(37,76,58,0.12)]'
+                      : 'text-[#54675B] hover:bg-[#FAF9F4] hover:text-[#254C3A]'
+                  }`}
+                >
+                  <Icon
+                    className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                      isActive ? 'text-[#254C3A]' : 'text-[#78977D]'
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                  {isActive && (
+                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#254C3A]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -79,41 +149,16 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeScreen === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
-                  isActive
-                    ? 'bg-[#EAF1EC] text-[#254C3A] shadow-[inset_0_0_0_1px_rgba(37,76,58,0.12)]'
-                    : 'text-[#54675B] hover:bg-[#FAF9F4] hover:text-[#254C3A]'
-                }`}
-              >
-                <Icon
-                  className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                    isActive ? 'text-[#254C3A]' : 'text-[#78977D]'
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
-                {isActive && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#254C3A]" />
-                )}
-              </button>
-            );
-          })}
+        {/* Grouped Navigation Links */}
+        <nav className="flex-1 px-3 py-5 overflow-y-auto" aria-label="Primary Navigation">
+          {renderNavSections()}
         </nav>
 
-        {/* Subtle Budget Health Note & Profile Section */}
+        {/* Budget Health & Profile */}
         <div className="p-4 border-t border-[#F0EDE3] space-y-3">
           <div className="rounded-xl bg-[#FAF9F4] border border-[#EAE6DA] p-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-medium text-[#4D6155]">Monthly Budget Used</span>
+              <span className="font-medium text-[#4D6155]">Budget Used</span>
               <span
                 className={`font-semibold tabular-nums ${
                   utilizationPercent > 100
@@ -143,7 +188,7 @@ export default function Sidebar({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => handleSelect('settings')}
+              onClick={() => handleSelect('profile')}
               className="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-xl hover:bg-[#FAF9F4] transition-colors text-left group"
             >
               <div className="w-9 h-9 rounded-full bg-[#E9D38A] text-[#254C3A] font-semibold text-xs flex items-center justify-center shrink-0 ring-2 ring-[#FAF9F4]">
@@ -177,7 +222,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-[#E6E3D8] text-[#254C3A] hover:bg-[#EAF1EC] transition-colors"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-[#E6E3D8] text-[#254C3A] hover:bg-[#EAF1EC] transition-colors"
             aria-label="Open navigation menu"
           >
             <Menu className="w-5 h-5" />
@@ -204,21 +249,10 @@ export default function Sidebar({
             <Plus className="w-3.5 h-3.5 text-[#E9D38A]" />
             <span>Add</span>
           </button>
-          {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-[#E6E3D8] text-[#54675B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              title="Log out"
-              aria-label="Log out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          )}
         </div>
       </header>
 
-      {/* Tablet Slide-Over Drawer */}
+      {/* Mobile & Tablet Slide-Over Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
@@ -243,30 +277,14 @@ export default function Sidebar({
               </button>
             </div>
 
-            <nav className="flex-1 py-4 space-y-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeScreen === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item.id)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[#EAF1EC] text-[#254C3A]'
-                        : 'text-[#54675B] hover:bg-[#FAF9F4]'
-                    }`}
-                  >
-                    <Icon className="w-[18px] h-[18px]" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            <nav className="flex-1 py-4 overflow-y-auto">{renderNavSections()}</nav>
 
             <div className="pt-3 border-t border-[#F0EDE3] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => handleSelect('profile')}
+                className="flex items-center gap-3 min-w-0 text-left"
+              >
                 <div className="w-9 h-9 rounded-full bg-[#E9D38A] text-[#254C3A] font-semibold text-xs flex items-center justify-center shrink-0">
                   {getInitials(userName)}
                 </div>
@@ -274,7 +292,7 @@ export default function Sidebar({
                   <p className="text-sm font-semibold text-[#1E2B24] truncate">{userName}</p>
                   <p className="text-xs text-[#78977D] truncate">{academicInfo}</p>
                 </div>
-              </div>
+              </button>
               {onLogout && (
                 <button
                   type="button"
@@ -299,7 +317,7 @@ export default function Sidebar({
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E3D8] px-1 py-1.5 grid grid-cols-5"
         aria-label="Mobile Bottom Navigation"
       >
-        {NAV_ITEMS.map((item) => {
+        {MOBILE_BOTTOM_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeScreen === item.id;
           return (

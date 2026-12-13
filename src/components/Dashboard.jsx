@@ -7,10 +7,10 @@ import {
   CheckSquare,
   ArrowRight,
   Sparkles,
+  PieChart,
   Scale,
 } from 'lucide-react';
 import SummaryCard from './SummaryCard';
-import SpendingChart from './SpendingChart';
 import TransactionList from './TransactionList';
 import {
   formatCurrency,
@@ -25,7 +25,6 @@ export default function Dashboard({
   totalExpenses,
   remainingBalance,
   utilizationPercent,
-  categoryBreakdown,
   onAddExpense,
   onNavigate,
 }) {
@@ -35,21 +34,9 @@ export default function Dashboard({
 
   const recentTransactions = [...expenses]
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-    .slice(0, 5);
-
-  const needsTotal = expenses
-    .filter((e) => e.classification === 'Need')
-    .reduce((sum, e) => sum + Number(e.amount || 0), 0);
-  const wantsTotal = expenses
-    .filter((e) => e.classification === 'Want')
-    .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    .slice(0, 4);
 
   const pendingEssentials = essentials.filter((item) => !item.purchased);
-  const pendingEssentialsCost = pendingEssentials.reduce(
-    (sum, item) => sum + Number(item.estimatedPrice || 0),
-    0
-  );
-
   const clampedPercent = Math.min(100, Math.max(0, utilizationPercent));
   const isOverBudget = remainingBalance < 0;
   const isNearLimit = !isOverBudget && utilizationPercent >= 80;
@@ -57,9 +44,9 @@ export default function Dashboard({
     remainingBalance > 0 ? remainingBalance / remainingDays : 0;
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Header & Quick Actions */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-8">
+      {/* Welcome Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF1EC] text-[#254C3A] text-xs font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-[#78977D]" />
@@ -69,51 +56,26 @@ export default function Dashboard({
             Welcome back, {userName.split(' ')[0] || 'Student'}
           </h1>
           <p className="text-sm text-[#5A6E62] mt-1">
-            Here is your student budget pulse for {monthLabel}.
+            A calm snapshot of your monthly student budget.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onAddExpense}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#254C3A] hover:bg-[#1B382A] text-white text-sm font-semibold px-4 py-2.5 shadow-sm hover:shadow transition-all active:scale-[0.99]"
-          >
-            <Plus className="w-4 h-4 text-[#E9D38A]" />
-            Add Expense
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('essentials')}
-            className="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-[#FAF9F4] text-[#254C3A] border border-[#DFDDD2] text-sm font-semibold px-4 py-2.5 shadow-xs transition-all"
-          >
-            <CheckSquare className="w-4 h-4 text-[#78977D]" />
-            Manage Essentials
-            {pendingEssentials.length > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-[#FCF6E2] text-[#876719] font-semibold">
-                {pendingEssentials.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('affordability')}
-            className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-[#FCF6E2] hover:bg-[#E9D38A]/70 text-[#254C3A] border border-[#E9D38A] text-sm font-semibold px-3.5 py-2.5 transition-all"
-          >
-            <Scale className="w-4 h-4" />
-            Affordability Check
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onAddExpense}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#254C3A] hover:bg-[#1B382A] text-white text-sm font-semibold px-4 py-2.5 shadow-sm hover:shadow transition-all active:scale-[0.99] self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4 text-[#E9D38A]" />
+          Add Expense
+        </button>
       </div>
 
-      {/* Top 3 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* 3 Core Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <SummaryCard
           title="Monthly Allowance"
           value={formatCurrency(monthlyAllowance, currency)}
-          subtext={`Daily pace: ${formatCurrency(monthlyAllowance / 30, currency)}/day`}
+          subtext={`Pace: ${formatCurrency(monthlyAllowance / 30, currency)}/day`}
           icon={Wallet}
           tone="forest"
         />
@@ -121,7 +83,7 @@ export default function Dashboard({
         <SummaryCard
           title="Total Expenses"
           value={formatCurrency(totalExpenses, currency)}
-          subtext={`${expenses.length} ${expenses.length === 1 ? 'transaction' : 'transactions'} this month`}
+          subtext={`${expenses.length} ${expenses.length === 1 ? 'transaction' : 'transactions'}`}
           icon={TrendingDown}
           tone="default"
           badge={`${Math.round(utilizationPercent)}% used`}
@@ -132,7 +94,7 @@ export default function Dashboard({
           value={formatCurrency(remainingBalance, currency)}
           subtext={
             isOverBudget
-              ? `Over allowance by ${formatCurrency(Math.abs(remainingBalance), currency)}`
+              ? `Over by ${formatCurrency(Math.abs(remainingBalance), currency)}`
               : `${formatCurrency(dailySafeBudget, currency)}/day for ${remainingDays}d left`
           }
           icon={PiggyBank}
@@ -140,30 +102,26 @@ export default function Dashboard({
         />
       </div>
 
-      {/* Budget Utilisation Progress Bar */}
-      <div className="bg-white rounded-2xl border border-[#E6E3D8] p-5 sm:p-6 shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      {/* Budget Utilisation Progress */}
+      <div className="bg-white rounded-2xl border border-[#E6E3D8] p-6 shadow-card space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-[#1E2B24]">Budget Utilisation</h2>
             <p className="text-xs text-[#78977D] mt-0.5">
               {isOverBudget
-                ? 'You have exceeded your monthly allowance. Review non-essential wants.'
+                ? 'You have exceeded your monthly allowance.'
                 : isNearLimit
-                ? 'Approaching your monthly budget limit — pace spending carefully.'
-                : 'Your spending pace is on track for the month.'}
+                ? 'Getting close to your monthly limit—pace spending carefully.'
+                : 'Your spending pace is comfortably on track.'}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs tabular-nums">
-            <span className="px-2.5 py-1 rounded-lg bg-[#EAF1EC] text-[#254C3A] font-semibold">
-              Needs: {formatCurrency(needsTotal, currency)}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#FCF6E2] text-[#876719] font-semibold">
-              Wants: {formatCurrency(wantsTotal, currency)}
-            </span>
-          </div>
+          <span className="text-sm font-bold text-[#254C3A] tabular-nums">
+            {Math.round(utilizationPercent)}% of{' '}
+            {formatCurrency(monthlyAllowance, currency)}
+          </span>
         </div>
 
-        <div className="w-full h-3.5 bg-[#FAF9F4] border border-[#EAE6DA] rounded-full overflow-hidden">
+        <div className="w-full h-3 bg-[#FAF9F4] border border-[#EAE6DA] rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               isOverBudget
@@ -175,60 +133,88 @@ export default function Dashboard({
             style={{ width: `${clampedPercent}%` }}
           />
         </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6E62] tabular-nums">
-          <span>
-            <strong className="text-[#1E2B24]">{Math.round(utilizationPercent)}%</strong> of{' '}
-            {formatCurrency(monthlyAllowance, currency)} spent
-          </span>
-          {pendingEssentials.length > 0 && (
-            <span>
-              Planned essentials remaining:{' '}
-              <strong className="text-[#254C3A]">
-                {formatCurrency(pendingEssentialsCost, currency)}
-              </strong>{' '}
-              ({pendingEssentials.length} items)
-            </span>
-          )}
-        </div>
       </div>
 
-      {/* Spending Breakdown Chart + Recent Transactions */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div className="xl:col-span-7">
-          <SpendingChart
-            categoryBreakdown={categoryBreakdown}
-            totalExpenses={totalExpenses}
-            currency={currency}
-          />
-        </div>
-
-        <div className="xl:col-span-5 bg-white rounded-2xl border border-[#E6E3D8] p-5 sm:p-6 shadow-card flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 className="text-base font-semibold text-[#1E2B24]">Recent Transactions</h3>
-              <p className="text-xs text-[#78977D] mt-0.5">Latest 5 recorded expenses</p>
+      {/* Quick Navigation Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('analytics')}
+          className="bg-white hover:bg-[#FAF9F4] rounded-2xl border border-[#E6E3D8] hover:border-[#78977D] p-5 text-left transition-all group shadow-card"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF1EC] text-[#254C3A] flex items-center justify-center">
+              <PieChart className="w-4 h-4" />
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('expenses')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#254C3A] hover:text-[#1B382A] px-2.5 py-1.5 rounded-lg hover:bg-[#EAF1EC] transition-colors"
-            >
-              View all
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <ArrowRight className="w-4 h-4 text-[#78977D] group-hover:translate-x-0.5 transition-transform" />
           </div>
+          <p className="text-sm font-bold text-[#1E2B24]">Spending Analytics</p>
+          <p className="text-xs text-[#78977D] mt-0.5">
+            Category chart &amp; Needs vs. Wants
+          </p>
+        </button>
 
-          <div className="flex-1">
-            <TransactionList
-              transactions={recentTransactions}
-              currency={currency}
-              compact
-              emptyTitle="No transactions logged yet"
-              emptyDescription="Click 'Add Expense' above to record your first purchase."
-            />
+        <button
+          type="button"
+          onClick={() => onNavigate('essentials')}
+          className="bg-white hover:bg-[#FAF9F4] rounded-2xl border border-[#E6E3D8] hover:border-[#78977D] p-5 text-left transition-all group shadow-card"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FCF6E2] text-[#876719] flex items-center justify-center">
+              <CheckSquare className="w-4 h-4" />
+            </div>
+            <ArrowRight className="w-4 h-4 text-[#78977D] group-hover:translate-x-0.5 transition-transform" />
           </div>
+          <p className="text-sm font-bold text-[#1E2B24]">
+            Essentials ({pendingEssentials.length} pending)
+          </p>
+          <p className="text-xs text-[#78977D] mt-0.5">
+            Plan must-have academic &amp; hostel items
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('affordability')}
+          className="bg-white hover:bg-[#FAF9F4] rounded-2xl border border-[#E6E3D8] hover:border-[#78977D] p-5 text-left transition-all group shadow-card"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF1EC] text-[#254C3A] flex items-center justify-center">
+              <Scale className="w-4 h-4" />
+            </div>
+            <ArrowRight className="w-4 h-4 text-[#78977D] group-hover:translate-x-0.5 transition-transform" />
+          </div>
+          <p className="text-sm font-bold text-[#1E2B24]">Can I Afford It?</p>
+          <p className="text-xs text-[#78977D] mt-0.5">
+            Check an item before you buy
+          </p>
+        </button>
+      </div>
+
+      {/* Recent Transactions Preview */}
+      <div className="bg-white rounded-2xl border border-[#E6E3D8] p-6 shadow-card">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 className="text-base font-semibold text-[#1E2B24]">Recent Transactions</h3>
+            <p className="text-xs text-[#78977D] mt-0.5">Your latest recorded activity</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('expenses')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#254C3A] hover:text-[#1B382A] px-3 py-1.5 rounded-lg hover:bg-[#EAF1EC] transition-colors"
+          >
+            See all
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
+
+        <TransactionList
+          transactions={recentTransactions}
+          currency={currency}
+          compact
+          emptyTitle="No transactions logged yet"
+          emptyDescription="Click 'Add Expense' above to record your first purchase."
+        />
       </div>
     </div>
   );

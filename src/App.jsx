@@ -14,9 +14,11 @@ import AuthPage from './components/AuthPage';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import ExpenseTracker from './components/ExpenseTracker';
+import SpendingAnalytics from './components/SpendingAnalytics';
 import EssentialsPlanner from './components/EssentialsPlanner';
 import AffordabilityChecker from './components/AffordabilityChecker';
-import Settings from './components/Settings';
+import BudgetSettings from './components/BudgetSettings';
+import ProfileSettings from './components/ProfileSettings';
 import ExpenseForm from './components/ExpenseForm';
 
 function getUserStorageKey(email) {
@@ -63,8 +65,8 @@ export default function App() {
   const [users, setUsers] = useLocalStorage(STORAGE_KEYS.USERS, []);
   const [session, setSession] = useLocalStorage(STORAGE_KEYS.SESSION, null);
 
-  const [publicView, setPublicView] = useState('landing'); // 'landing' | 'auth'
-  const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
+  const [publicView, setPublicView] = useState('landing');
+  const [authMode, setAuthMode] = useState('login');
   const [activeScreen, setActiveScreen] = useState('dashboard');
 
   const [workspace, setWorkspace] = useState(() => loadUserWorkspace(session));
@@ -340,7 +342,7 @@ export default function App() {
         )
       );
     }
-    showToast('Budget preferences saved');
+    showToast('Changes saved');
   };
 
   const handleResetMonthlyExpenses = () => {
@@ -360,7 +362,6 @@ export default function App() {
     showToast('Sample ₹ data restored');
   };
 
-  // Unauthenticated Landing & Auth Screens
   if (!session) {
     if (publicView === 'auth') {
       return (
@@ -389,8 +390,8 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 lg:pl-64 pb-24 md:pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 lg:pl-64 pb-24 md:pb-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-10">
           {activeScreen === 'dashboard' && (
             <Dashboard
               settings={settings}
@@ -399,7 +400,6 @@ export default function App() {
               totalExpenses={totalExpenses}
               remainingBalance={remainingBalance}
               utilizationPercent={utilizationPercent}
-              categoryBreakdown={categoryBreakdown}
               onAddExpense={handleOpenAddExpense}
               onNavigate={setActiveScreen}
             />
@@ -412,6 +412,16 @@ export default function App() {
               onAddExpense={handleOpenAddExpense}
               onEditExpense={handleOpenEditExpense}
               onDeleteExpense={handleDeleteExpense}
+            />
+          )}
+
+          {activeScreen === 'analytics' && (
+            <SpendingAnalytics
+              expenses={expenses}
+              totalExpenses={totalExpenses}
+              categoryBreakdown={categoryBreakdown}
+              currency={settings.currency}
+              onNavigate={setActiveScreen}
             />
           )}
 
@@ -435,16 +445,23 @@ export default function App() {
             />
           )}
 
-          {activeScreen === 'settings' && (
-            <Settings
+          {activeScreen === 'budget' && (
+            <BudgetSettings
               settings={settings}
-              userEmail={session.email}
               totalExpenses={totalExpenses}
               remainingBalance={remainingBalance}
               expenseCount={expenses.length}
               onSaveSettings={handleSaveSettings}
               onResetMonthlyExpenses={handleResetMonthlyExpenses}
               onRestoreSampleData={handleRestoreSampleData}
+            />
+          )}
+
+          {activeScreen === 'profile' && (
+            <ProfileSettings
+              settings={settings}
+              userEmail={session.email}
+              onSaveSettings={handleSaveSettings}
               onLogout={handleLogout}
             />
           )}
